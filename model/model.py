@@ -1,10 +1,32 @@
 import networkx as nx
 from database.dao import DAO
+from operator import attrgetter
 
 
 class Model:
     def __init__(self):
         self.G = nx.Graph()
+        self.stazioni = None
+        self.dict_stazioni = None
+        self.tratte = None
+        self.dict_tratte = None
+
+    def get_stazioni(self):
+        if self.stazioni is None:
+            self.stazioni = DAO.get_all_stations()
+        if self.dict_stazioni is None:
+            self.dict_stazioni = {}
+            for el in self.stazioni:
+                self.dict_stazioni[el.id] = el
+
+    def get_tratte(self):
+        if self.tratte is None:
+            self.tratte = DAO.get_all_tratte()
+        if self.dict_tratte is None:
+            self.dict_tratte = {}
+            for el in self.tratte:
+                self.dict_tratte[el.id] = el
+
 
     def build_graph(self, year: int):
         """
@@ -14,6 +36,21 @@ class Model:
         :param year: anno limite fino al quale selezionare le tratte da includere.
         """
         # TODO
+        self.get_stazioni()
+        self.get_tratte()
+        self.G = nx.Graph()
+        tratte = []
+        for el in self.tratte:
+            if el.anno <= year:
+                tratte.append(el)
+        for el in tratte:
+            self.G.add_node(self.dict_stazioni[el.id_stazione1])
+            self.G.add_node(self.dict_stazioni[el.id_stazione2])
+            self.G.add_edge(self.dict_stazioni[el.id_stazione1], self.dict_stazioni[el.id_stazione2])
+
+
+
+
 
     def get_nodes(self):
         """
@@ -21,6 +58,7 @@ class Model:
         :return: lista delle stazioni presenti nel grafo.
         """
         # TODO
+        return sorted(self.G.nodes(), key=attrgetter('id'))
 
     def get_num_neighbors(self, node):
         """
@@ -29,6 +67,11 @@ class Model:
         :return: numero di vicini diretti del nodo indicato
         """
         # TODO
+        componente_connessa = self.G.neighbors(node)
+        contatore = 0
+        for el in componente_connessa:
+            contatore += 1
+        return contatore
 
     def get_num_connected_components(self):
         """
@@ -36,6 +79,7 @@ class Model:
         :return: numero di componenti connesse
         """
         # TODO
+        return nx.number_connected_components(self.G)
 
     def get_reachable(self, start):
         """
