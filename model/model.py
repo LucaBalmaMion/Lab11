@@ -97,5 +97,23 @@ class Model:
 
         return a
         """
-
         # TODO
+        a = self.get_reachable_dfs_tree(start)
+        a.remove_node(start)
+        b = self.get_reachable_recursive(start)
+        b.remove(start)
+        return a
+
+    def get_reachable_dfs_tree(self, start):
+        return nx.dfs_tree(self.G, start)
+
+    def get_reachable_recursive(self, start):
+        insieme_visitate = set()
+        self.ricorsion(start, insieme_visitate)
+        return insieme_visitate
+
+    def ricorsion(self, start, insieme_visitate):
+        for stazione in self.G.neighbors(start):
+            if stazione not in insieme_visitate:
+                insieme_visitate.add(stazione)
+                self.ricorsion(stazione, insieme_visitate)
